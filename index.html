@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Teste 70 Menos – Desafie seu olhar sobre a longevidade</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background: linear-gradient(135deg, #f9f7fe, #e3f2fd);
+      color: #333;
+      line-height: 1.6;
+      padding: 15px;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    }
+    h1, h2, h3 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #2c3e50;
+    }
+    p {
+      margin: 12px 0;
+    }
+    button {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      margin: 12px 0;
+      border: none;
+      border-radius: 10px;
+      background: #4a6fa5;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.1s;
+    }
+    button:hover {
+      background: #3a5a80;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    .progress {
+      background: #e0e0e0;
+      height: 12px;
+      border-radius: 6px;
+      margin: 20px 0;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: #4a90e2;
+      transition: width 0.4s ease;
+    }
+    .trophy {
+      text-align: center;
+      font-size: 24px;
+      margin: 20px 0;
+      color: #d4af37;
+      animation: trophyPop 0.8s ease;
+    }
+    @keyframes trophyPop {
+      0% { transform: scale(0); opacity: 0; }
+      70% { transform: scale(1.2); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .reflection {
+      background: #fff8e1;
+      padding: 20px;
+      border-left: 5px solid #ffc107;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+    .result-section {
+      margin-top: 30px;
+    }
+    .error-item {
+      background: #ffebee;
+      padding: 15px;
+      border-radius: 10px;
+      margin: 15px 0;
+      border-left: 4px solid #f44336;
+    }
+    .correct {
+      color: #2e7d32;
+      font-weight: bold;
+    }
+    .incorrect {
+      color: #d32f2f;
+    }
+    .final-title {
+      color: #1565c0;
+      font-size: 28px;
+    }
+    .hidden {
+      display: none;
+    }
+    .restart-btn {
+      background: #9c27b0;
+    }
+    .restart-btn:hover {
+      background: #7b1fa2;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Tela Inicial -->
+  <div id="intro" class="container">
+    <h1>🏆 Teste 70 Menos</h1>
+    <h3>Desafie seu olhar sobre a longevidade</h3>
+    <p>Você sabe o que é <strong>idadismo</strong>? É o preconceito contra pessoas mais velhas — e ele está escondido até nas frases mais "carinhosas".</p>
+    <p>Neste teste de 70 perguntas, você vai refletir, aprender e, quem sabe, descobrir que já está mais sabido(a) do que imaginava!</p>
+    <p>A cada acerto, ganhe um <strong>troféu numerado</strong> 🏆… e ao final, veja onde ainda pode evoluir.</p>
+    <button id="startBtn">👉 Começar o teste!</button>
+  </div>
+
+  <!-- Tela do Teste -->
+  <div id="quiz" class="container hidden">
+    <div class="progress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <h2 id="questionText"></h2>
+    <div id="options"></div>
+    <div id="trophyDisplay" class="trophy hidden"></div>
+  </div>
+
+  <!-- Tela de Reflexão -->
+  <div id="reflection" class="container hidden">
+    <h2>Parada para refletir 💭</h2>
+    <div class="reflection" id="reflectionText"></div>
+    <button id="continueReflection">Continuar o teste</button>
+  </div>
+
+  <!-- Tela de Resultado Final -->
+  <div id="result" class="container hidden">
+    <h1 class="final-title">🌟 Seu Resultado</h1>
+    <p id="scoreText"></p>
+    <div id="diagnosisText"></div>
+
+    <div class="result-section">
+      <h3>Seu Mapa de Aprendizado</h3>
+      <p>Você acertou <strong id="correctCount">0</strong> de 70 perguntas!</p>
+      <p>Abaixo estão as questões em que você pode refletir mais:</p>
+      <div id="errorReport"></div>
+    </div>
+
+    <button class="restart-btn" id="restartBtn">🔁 Refazer o teste</button>
+  </div>
+
+  <script>
+    // ========== DADOS COMPLETOS DO TESTE ==========
+    const questions = [
+      {
+        "id": 1,
+        "text": "Chamar pessoa idosa de \"vovô/vovó\" sem ser da família é:",
+        "options": ["Carinhoso", "Normal", "Infantilizante"],
+        "correct": 2,
+        "explanation": "Tratar como adulto = respeito básico"
+      },
+      {
+        "id": 2,
+        "text": "\"Depois dos 60 é só declínio.\" Você:",
+        "options": ["Concorda", "Discorda totalmente", "\"Depende da pessoa\""],
+        "correct": 1,
+        "explanation": "Vida é feita de fases, não apenas declínio"
+      },
+      {
+        "id": 3,
+        "text": "Pessoa longeva pede ajuda no celular. Você:",
+        "options": ["Faz tudo por ela", "Ensina rápido", "Pergunta como pode ajudar e segue o ritmo dela"],
+        "correct": 2,
+        "explanation": "Respeito + paciência = ajuda de verdade"
+      },
+      {
+        "id": 4,
+        "text": "Você vê uma pessoa de 80 anos dançando forró. Pensou:",
+        "options": ["\"Que fofinho!\"", "\"Quero ser assim!\"", "\"Não é mais adequado...\""],
+        "correct": 1,
+        "explanation": "Dança é alegria em qualquer idade"
+      },
+      {
+        "id": 5,
+        "text": "Você contrataria uma pessoa de 68 anos?",
+        "options": ["Depende da vaga", "Não", "Sim, pela experiência"],
+        "correct": 2,
+        "explanation": "Competência não tem data de nascimento"
+      },
+      {
+        "id": 6,
+        "text": "Quem vai cuidar de você aos 80+?",
+        "options": ["Minha família", "Eu mesmo, me preparando desde já", "O destino decidirá"],
+        "correct": 1,
+        "explanation": "Autonomia é projeto, não sorte"
+      },
+      {
+        "id": 7,
+        "text": "Pensar na própria velhice te causa:",
+        "options": ["Ansiedade", "Reflexão produtiva", "Medo paralisante"],
+        "correct": 1,
+        "explanation": "Pensar no futuro com clareza é sabedoria"
+      },
+      {
+        "id": 8,
+        "text": "Pessoa longeva começa aula de pintura. Você:",
+        "options": ["Aplaude a iniciativa", "\"Perdendo tempo...\"", "\"É só pra passar o tempo\""],
+        "correct": 0,
+        "explanation": "Arte é expressão em qualquer fase"
+      },
+      {
+        "id": 9,
+        "text": "Planejar a vida financeira para longevidade deve começar:",
+        "options": ["Aos 20-30 anos", "Aos 40-50 anos", "\"Quando der\""],
+        "correct": 0,
+        "explanation": "Tempo é o melhor investimento"
+      },
+      {
+        "id": 10,
+        "text": "Pessoa idosa atravessa a rua devagar. Você:",
+        "options": ["Segura o braço sem perguntar", "Espera impaciente", "Pergunta se precisa de ajuda"],
+        "correct": 2,
+        "explanation": "Respeito é perguntar antes de agir"
+      },
+      {
+        "id": 11,
+        "text": "Sua mãe idosa posta selfie. Você:",
+        "options": ["\"Apaga isso!\"", "Curte e comenta com carinho", "Ignora"],
+        "correct": 1,
+        "explanation": "Selfie é direito de todas as idades"
+      },
+      {
+        "id": 12,
+        "text": "Pessoa longeva quer viajar sozinha. Você:",
+        "options": ["\"Isso é perigoso\"", "\"Que coragem!\"", "\"Melhor ir com acompanhante\""],
+        "correct": 1,
+        "explanation": "Liberdade não tem idade"
+      },
+      {
+        "id": 13,
+        "text": "Pessoa longeva cria canal no YouTube. Você:",
+        "options": ["Ri da ideia", "Apoia totalmente", "\"Será que vai dar conta?\""],
+        "correct": 1,
+        "explanation": "Conhecimento merece ser compartilhado"
+      },
+      {
+        "id": 14,
+        "text": "Sonhar depois dos 60 é:",
+        "options": ["Perda de tempo", "Direito humano", "\"Fofinho\""],
+        "correct": 1,
+        "explanation": "Sonhar é vital em qualquer idade"
+      },
+      {
+        "id": 15,
+        "text": "Amor na maturidade é:",
+        "options": ["Desnecessário", "Coisa de jovem", "Lindo e possível"],
+        "correct": 2,
+        "explanation": "Amor é atemporal"
+      },
+      {
+        "id": 16,
+        "text": "Pessoa de 70 anos encontra novo amor. Você acha:",
+        "options": ["\"Coisa de velho\"", "Surpreendente", "Inspirador"],
+        "correct": 2,
+        "explanation": "Amor não tem idade"
+      },
+      {
+        "id": 17,
+        "text": "Casal idoso se beijando em público te causa:",
+        "options": ["Estranheza", "Fofura", "Naturalidade"],
+        "correct": 2,
+        "explanation": "Afeto é sempre natural"
+      },
+      {
+        "id": 18,
+        "text": "Vida sexual após os 70 é:",
+        "options": ["Desnecessária", "Normal", "\"Estranho\""],
+        "correct": 1,
+        "explanation": "Sexualidade é vitalícia"
+      },
+      {
+        "id": 19,
+        "text": "Pessoa idosa de biquíni na praia é:",
+        "options": ["Normal", "Inadequado", "Corajoso"],
+        "correct": 0,
+        "explanation": "Praia é de todos os corpos"
+      },
+      {
+        "id": 20,
+        "text": "\"Nossa, nem parece que tem essa idade!\" é:",
+        "options": ["Um elogio", "Uma microagressão", "Só um comentário"],
+        "correct": 1,
+        "explanation": "Elogio bom não pressupõe que envelhecer é ruim"
+      },
+      {
+        "id": 21,
+        "text": "Pessoa longeva postando foto viajando:",
+        "options": ["\"Que inspiração!\"", "\"Não tem medo?\"", "\"Deve estar com acompanhante\""],
+        "correct": 0,
+        "explanation": "Vida plena em qualquer idade"
+      },
+      {
+        "id": 22,
+        "text": "Pessoa idosa em entrevista de emprego:",
+        "options": ["Torce por ela", "Estranha a situação", "\"Tão velho procurando trabalho?\""],
+        "correct": 0,
+        "explanation": "Enxerga a pessoa, não a idade"
+      },
+      {
+        "id": 23,
+        "text": "Pessoa longeva compra smartphone top:",
+        "options": ["\"Que moderno!\"", "\"Desperdício de dinheiro\"", "\"Netos que influenciaram\""],
+        "correct": 0,
+        "explanation": "Tecnologia é para todos"
+      },
+      {
+        "id": 24,
+        "text": "Pessoa idosa posta texto longo nas redes:",
+        "options": ["Lê com interesse", "Ignora pelo tamanho", "\"Tentando chamar atenção\""],
+        "correct": 0,
+        "explanation": "Sabedoria em qualquer formato"
+      },
+      {
+        "id": 25,
+        "text": "Pessoa de 75 anos faz intercâmbio:",
+        "options": ["\"Que experiência incrível!\"", "\"E o idioma?\"", "\"Dinheiro mal gasto\""],
+        "correct": 0,
+        "explanation": "O mundo é para os corajosos"
+      },
+      {
+        "id": 26,
+        "text": "Pessoa longeva começa academia:",
+        "options": ["\"Apoio total!\"", "\"Cuidado com os ossos\"", "\"Já passou da hora\""],
+        "correct": 0,
+        "explanation": "Saúde em primeiro lugar"
+      },
+      {
+        "id": 27,
+        "text": "Pessoa idosa morando sozinha:",
+        "options": ["\"Perigoso\"", "\"Corajoso\"", "\"Normal\""],
+        "correct": 2,
+        "explanation": "Autonomia é direito básico"
+      },
+      {
+        "id": 28,
+        "text": "Pessoa longeva em festa animada:",
+        "options": ["\"Que bom que veio!\"", "\"Está deslocado\"", "\"Não é lugar pra ele\""],
+        "correct": 0,
+        "explanation": "Diversão não tem idade"
+      },
+      {
+        "id": 29,
+        "text": "Pessoa idosa com roupa fashion:",
+        "options": ["\"Estilo é atemporal!\"", "\"Tentando ser jovem\"", "\"Forçando a moda\""],
+        "correct": 0,
+        "explanation": "Estilo é expressão pessoal"
+      },
+      {
+        "id": 30,
+        "text": "\"Proteger\" pessoas idosas de decisões é:",
+        "options": ["Cuidado", "Direito deles", "Infantilização"],
+        "correct": 2,
+        "explanation": "Adulto merece autonomia, sempre"
+      },
+      {
+        "id": 31,
+        "text": "\"Pessoa longeva não aprende tecnologia\":",
+        "options": ["Verdade", "Mito", "\"Depende da pessoa\""],
+        "correct": 1,
+        "explanation": "Capacidade de aprender é vitalícia"
+      },
+      {
+        "id": 32,
+        "text": "Empresas devem priorizar jovens?",
+        "options": ["Sim, são mais inovadores", "Não, diversidade etária é melhor", "Cada caso é um caso"],
+        "correct": 1,
+        "explanation": "Experiência + juventude = inovação real"
+      },
+      {
+        "id": 33,
+        "text": "Envelhecer é igual a adoecer?",
+        "options": ["Sim, é natural", "Não, são coisas diferentes", "Quase sempre"],
+        "correct": 1,
+        "explanation": "Saúde não tem idade, tem cuidado"
+      },
+      {
+        "id": 34,
+        "text": "Esporte aos 80 anos é:",
+        "options": ["Irresponsável", "Inspirador", "\"Bonitinho mas arriscado\""],
+        "correct": 1,
+        "explanation": "Movimento é vida em qualquer idade"
+      },
+      {
+        "id": 35,
+        "text": "\"Você dirige bem para sua idade!\" é:",
+        "options": ["Um elogio", "Um preconceito disfarçado", "Só uma observação"],
+        "correct": 1,
+        "explanation": "Habilidade não tem idade"
+      },
+      {
+        "id": 36,
+        "text": "Mídia ignora pessoas idosas porque não consomem?",
+        "options": ["Verdade", "Mentira", "Meio-termo"],
+        "correct": 1,
+        "explanation": "Pessoas idosas movem a economia"
+      },
+      {
+        "id": 37,
+        "text": "Pessoa longeva erra \"coisa boba\" porque:",
+        "options": ["Está ficando senil", "É humano como qualquer um", "Já passou da hora"],
+        "correct": 1,
+        "explanation": "Errar é humano, sem preconceito"
+      },
+      {
+        "id": 38,
+        "text": "Pessoas idosas são naturalmente ranzinzas?",
+        "options": ["Sim, é da idade", "Não, personalidade não envelhece", "A maioria é"],
+        "correct": 1,
+        "explanation": "Humor não tem idade"
+      },
+      {
+        "id": 39,
+        "text": "\"Proteger\" pessoas idosas de informações:",
+        "options": ["Cuidado", "Direito deles", "Infantilização"],
+        "correct": 2,
+        "explanation": "Adulto merece verdade, sempre"
+      },
+      {
+        "id": 40,
+        "text": "Pessoa longeva LGBTQIA+ \"já passou da fase\":",
+        "options": ["Concordo", "Discordo totalmente", "\"Cada um no seu tempo\""],
+        "correct": 1,
+        "explanation": "Autenticidade não tem data"
+      },
+      {
+        "id": 41,
+        "text": "\"Avós devem cuidar dos netos\":",
+        "options": ["Sim, é obrigação", "Não, é escolha", "Se quiserem, tudo bem"],
+        "correct": 1,
+        "explanation": "Avós têm vida própria"
+      },
+      {
+        "id": 42,
+        "text": "Pessoa idosa posta foto em viagem:",
+        "options": ["\"Que máximo!\"", "\"Não deveria ir sozinha\"", "\"Gastando a herança\""],
+        "correct": 0,
+        "explanation": "Viver bem é direito de todos"
+      },
+      {
+        "id": 43,
+        "text": "Pessoa longeva no RH com 70 anos:",
+        "options": ["\"Que determinação!\"", "\"Tá precisando mesmo\"", "\"Deveria estar aposentado\""],
+        "correct": 0,
+        "explanation": "Trabalho é direito, não idade"
+      },
+      {
+        "id": 44,
+        "text": "Pessoa idosa compra tablet último modelo:",
+        "options": ["\"Show de tecnologia!\"", "\"Desperdício\"", "\"Netos que escolheram\""],
+        "correct": 0,
+        "explanation": "Tecnologia é para todas as idades"
+      },
+      {
+        "id": 45,
+        "text": "Casal idoso de mãos dadas:",
+        "options": ["\"Que lindo!\"", "\"Não precisam se exibir\"", "\"Devem ser irmãos\""],
+        "correct": 0,
+        "explanation": "Amor não aposenta"
+      },
+      {
+        "id": 46,
+        "text": "Mulher de 70 anos namorando:",
+        "options": ["\"A vida recomeçou!\"", "\"Tá ficando doida?\"", "\"Coitada, tá carente\""],
+        "correct": 0,
+        "explanation": "Amor é sempre bem-vindo"
+      },
+      {
+        "id": 47,
+        "text": "Pessoa longeva com opinião política diferente:",
+        "options": ["Debate com respeito", "\"Não entende de política\"", "\"É da idade, vai passar\""],
+        "correct": 0,
+        "explanation": "Respeitou a diversidade"
+      },
+      {
+        "id": 48,
+        "text": "Pessoa idosa fazendo tatuagem:",
+        "options": ["\"Estilo atemporal!\"", "\"Vai se arrepender\"", "\"Crise dos 70?\""],
+        "correct": 0,
+        "explanation": "Corpo é livro, tatuagem é história"
+      },
+      {
+        "id": 49,
+        "text": "Homem de 80 anos se assume gay:",
+        "options": ["\"Nunca é tarde para ser feliz\"", "\"Pra quê isso agora?\"", "\"Deve ser confusão\""],
+        "correct": 0,
+        "explanation": "Autenticidade não tem prazo"
+      },
+      {
+        "id": 50,
+        "text": "Pessoa longeva de biquíni:",
+        "options": ["\"Corpo livre!\"", "\"Forçou a amizade\"", "\"Tem que ter respeito\""],
+        "correct": 0,
+        "explanation": "Praia é de todos os corpos"
+      },
+      {
+        "id": 51,
+        "text": "Pessoa idosa dirigindo carro grande:",
+        "options": ["\"Diva do volante!\"", "\"Perigo na pista\"", "\"Filho que emprestou\""],
+        "correct": 0,
+        "explanation": "Habilidade não tem idade"
+      },
+      {
+        "id": 52,
+        "text": "Pessoa longeva posta reflexão nas redes:",
+        "options": ["Lê e aprende", "\"Mais um textão...\"", "\"Fofo, tentando ser moderno\""],
+        "correct": 0,
+        "explanation": "Sabedoria em qualquer formato"
+      },
+      {
+        "id": 53,
+        "text": "Pessoa idosa faz intercâmbio:",
+        "options": ["\"Que aventura!\"", "\"E o idioma?\"", "\"Dinheiro jogado fora\""],
+        "correct": 0,
+        "explanation": "O mundo é para os corajosos"
+      },
+      {
+        "id": 54,
+        "text": "Pessoa longeva vende curso online:",
+        "options": ["\"Expert sharing!\"", "\"Quem vai comprar?\"", "\"Golpe da terceira idade\""],
+        "correct": 0,
+        "explanation": "Conhecimento não aposenta"
+      },
+      {
+        "id": 55,
+        "text": "Pessoa idosa na academia:",
+        "options": ["\"Inspiração!\"", "\"Cuidado com os ossos\"", "\"Já passou da hora\""],
+        "correct": 0,
+        "explanation": "Saúde em primeiro lugar"
+      },
+      {
+        "id": 56,
+        "text": "Pessoa longeva morando sozinha:",
+        "options": ["\"Autonomia total!\"", "\"E se cair?\"", "\"Os filhos deviam cuidar\""],
+        "correct": 0,
+        "explanation": "Independência é direito"
+      },
+      {
+        "id": 57,
+        "text": "Pessoa idosa em balada:",
+        "options": ["\"Aproveita!\"", "\"Não é lugar pra ele\"", "\"Deve estar perdido\""],
+        "correct": 0,
+        "explanation": "Festa não tem idade"
+      },
+      {
+        "id": 58,
+        "text": "Pessoa longeva de roupa fashion:",
+        "options": ["\"Estilo não tem idade!\"", "\"Tentando ser jovem\"", "\"Forçando a moda\""],
+        "correct": 0,
+        "explanation": "Estilo é atemporal"
+      },
+      {
+        "id": 59,
+        "text": "\"Nem parece que tem 80 anos!\" é:",
+        "options": ["Elogio", "Ofensa disfarçada", "Só uma frase"],
+        "correct": 1,
+        "explanation": "Entendeu que idade não é defeito"
+      },
+      {
+        "id": 60,
+        "text": "Pessoa idosa agradece emocionado:",
+        "options": ["\"Agradeço pelo carinho!\"", "\"Não chore, viu?\"", "\"Tá emocionado por nada\""],
+        "correct": 0,
+        "explanation": "Respeitou a vulnerabilidade"
+      },
+      {
+        "id": 61,
+        "text": "Pessoa longeva que vive sozinha:",
+        "options": ["\"Corajoso demais\"", "\"Imprudente\"", "\"Normal\""],
+        "correct": 2,
+        "explanation": "Vida independente é direito"
+      },
+      {
+        "id": 62,
+        "text": "\"Pessoa idosa não deveria usar redes sociais\":",
+        "options": ["Concordo", "Discordo totalmente", "\"Até pode, mas com limite\""],
+        "correct": 1,
+        "explanation": "Internet é direito de todos"
+      },
+      {
+        "id": 63,
+        "text": "Pessoa longeva começando faculdade:",
+        "options": ["\"Que exemplo!\"", "\"Perdendo tempo\"", "\"Deveria descansar\""],
+        "correct": 0,
+        "explanation": "Aprender é para sempre"
+      },
+      {
+        "id": 64,
+        "text": "Pessoa idosa usando TikTok:",
+        "options": ["\"Entrou na vibe!\"", "\"Vergonha alheia\"", "\"Os netos ensinaram\""],
+        "correct": 0,
+        "explanation": "Cultura digital não tem idade"
+      },
+      {
+        "id": 65,
+        "text": "Pessoa longeva saindo com amigos:",
+        "options": ["\"Vida social ativa!\"", "\"Tá ficando jovem\"", "\"Cuidado com a bebida\""],
+        "correct": 0,
+        "explanation": "Amizade não aposenta"
+      },
+      {
+        "id": 66,
+        "text": "Pessoa idosa cozinhando prato elaborado:",
+        "options": ["\"Chef experiente!\"", "\"Tá se arriscando\"", "\"Devem ter ajudado\""],
+        "correct": 0,
+        "explanation": "Culinária é arte sem idade"
+      },
+      {
+        "id": 67,
+        "text": "Pessoa longeva aprendendo a tocar violão:",
+        "options": ["\"Que legal, nova habilidade!\"", "\"Já passou da idade\"", "\"É só pra passar o tempo\""],
+        "correct": 0,
+        "explanation": "Música é para todas as idades"
+      },
+      {
+        "id": 68,
+        "text": "Pessoa idosa usando app de namoro:",
+        "options": ["\"Tecnoamor!\"", "\"Tá ficando doido\"", "\"Coitado, tá carente\""],
+        "correct": 0,
+        "explanation": "Amor na era digital é para todos"
+      },
+      {
+        "id": 69,
+        "text": "Pessoa longeva fazendo stand up paddle:",
+        "options": ["\"Equilíbrio total!\"", "\"Vai cair!\"", "\"Tentando chamar atenção\""],
+        "correct": 0,
+        "explanation": "Esporte é saúde em qualquer idade"
+      },
+      {
+        "id": 70,
+        "text": "\"Melhor idade\" é:",
+        "options": ["Um termo carinhoso", "Um eufemismo preconceituoso", "Só uma expressão"],
+        "correct": 1,
+        "explanation": "Toda idade tem seu valor"
+      }
+    ];
+
+    const reflections = {
+      10: "Você já respondeu 10 perguntas!\n\nPense nisso: “Chamar alguém de ‘vovó fofo’ pode parecer carinho… mas é como tratar um adulto como criança. Respeito não é pena. É reconhecer a autonomia, a história e o direito de existir plenamente – em qualquer idade.”",
+      20: "20 perguntas! Parabéns pela persistência.\n\n“Envelhecer não é defeito. É viver. E viver bem é um direito, não um privilégio para os que aparentam juventude.”",
+      30: "Metade do caminho! Você está desaprendendo o idadismo.\n\n“Proteger demais é privar. Ajudar com respeito é libertar.”",
+      40: "40 perguntas! Você já enxerga além dos estereótipos.\n\n“Pessoas idosas não precisam de pena. Precisam de direitos, oportunidades e respeito genuíno.”",
+      50: "50 perguntas! Quase lá.\n\n“A longevidade não é o fim da história. É um novo capítulo — cheio de potência, desejo e reinvenção.”",
+      60: "60 perguntas! Você é quase um Jedi da Longevidade.\n\n“O maior ato de amor com quem envelhece é tratar como adulto pleno — nem anjo, nem criança, nem problema.”"
+    };
+
+    const diagnosisRanges = [
+      { min: 0, max: 10, title: "Pré-Histórico do Respeito", desc: "Seu Lema (inconsciente): \"Idoso é um vovô frágil que deveria estar tricotando num cantinho.\"<br>Você ainda vê a longevidade com as lentes do preconceito e da infantilização. Acha que \"melhor idade\" é elogio e que celular de idoso só tem botão de pânico.<br><strong>Prescrição Humorística:</strong> Recomenda-se urgente: uma temporada numa comunidade de pessoas longevas surfistas, dançarinas de forró e youtubers. Desinstale o conceito de \"coitadinho\" do seu cérebro." },
+      { min: 11, max: 25, title: "Aprendiz que Acha que Já Se Formou", desc: "Seu Lema: \"Eu não tenho preconceito, mas...\" (e solta uma pérola idadista sem perceber).<br>Você já entendeu que existe um problema, mas ainda escorrega feio. Acha que é \"fofo\" e tem medo de que a pessoa longeva se machuque sozinha.<br><strong>Prescrição Humorística:</strong> Pare de falar \"que coragem!\" e comece a falar \"que vida!\". Pare de achar fofinho e passe a achar normal." },
+      { min: 26, max: 46, title: "No Caminho Certo, mas ainda cambaleia", desc: "Seu Lema: \"Autonomia é importante!... Mas e se ela cair?\"<br>Você já é consciente e acerta na maioria, mas ainda tem uns lapsos de superproteção ou julgamento escondido.<br><strong>Prescrição Humorística:</strong> Fique atento aos \"elogios\" que pressupõem que envelhecer é ruim. Você já é do time, só precisa polir alguns conceitos." },
+      { min: 47, max: 59, title: "Quase um Jedi da Longevidade", desc: "Seu Lema: \"Idade é só um número, e um número muito mal compreendido.\"<br>Você já entendeu a missão. Enxerga a pessoa além da idade, defende a autonomia, combate o idadismo no dia a dia.<br><strong>Prescrição Humorística:</strong> Seu desafio agora é educar! Compartilhe seu conhecimento. Corrija gentilmente os amigos no grupo do zap." },
+      { min: 60, max: 70, title: "O Sábio da Montanha Prateada", desc: "Seu Lema: \"A vida é uma jornada de aprendizado, e a longevidade é o capítulo mais rico e subestimado.\"<br>Você é a exceção. Sua visão sobre envelhecimento é moderna, respeitosa e livre de preconceitos.<br><strong>Prescrição Humorística:</strong> O que você está fazendo lendo este teste? Você já deveria estar ministrando palestras ou escrevendo um livro!" }
+    ];
+
+    // ========== ESTADO ==========
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let userAnswers = [];
+
+    // DOM Elements
+    const introEl = document.getElementById('intro');
+    const quizEl = document.getElementById('quiz');
+    const reflectionEl = document.getElementById('reflection');
+    const resultEl = document.getElementById('result');
+    const startBtn = document.getElementById('startBtn');
+    const questionTextEl = document.getElementById('questionText');
+    const optionsEl = document.getElementById('options');
+    const progressBarEl = document.getElementById('progressBar');
+    const trophyDisplay = document.getElementById('trophyDisplay');
+    const continueReflectionBtn = document.getElementById('continueReflection');
+    const scoreTextEl = document.getElementById('scoreText');
+    const diagnosisTextEl = document.getElementById('diagnosisText');
+    const correctCountEl = document.getElementById('correctCount');
+    const errorReportEl = document.getElementById('errorReport');
+    const restartBtn = document.getElementById('restartBtn');
+
+    // Iniciar
+    startBtn.addEventListener('click', startQuiz);
+
+    function startQuiz() {
+      introEl.classList.add('hidden');
+      quizEl.classList.remove('hidden');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = questions[currentQuestionIndex];
+      if (!q) return showResult();
+
+      questionTextEl.innerHTML = `<strong>Pergunta ${q.id} de ${questions.length}</strong><br>${q.text}`;
+      optionsEl.innerHTML = '';
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.textContent = `• ${opt}`;
+        btn.onclick = () => handleAnswer(idx);
+        optionsEl.appendChild(btn);
+      });
+
+      progressBarEl.style.width = `${((currentQuestionIndex) / questions.length) * 100}%`;
+    }
+
+    function handleAnswer(selectedIndex) {
+      const q = questions[currentQuestionIndex];
+      const isCorrect = selectedIndex === q.correct;
+      if (isCorrect) {
+        score++;
+        showTrophy();
+      }
+      userAnswers.push({ questionId: q.id, userAnswer: selectedIndex, correct: isCorrect });
+
+      if ((currentQuestionIndex + 1) in reflections) {
+        setTimeout(() => {
+          showReflection(currentQuestionIndex + 1);
+        }, 800);
+      } else {
+        currentQuestionIndex++;
+        setTimeout(renderQuestion, 600);
+      }
+    }
+
+    function showTrophy() {
+      trophyDisplay.textContent = `🏆 Troféu #${score} — Parabéns!`;
+      trophyDisplay.classList.remove('hidden');
+      setTimeout(() => trophyDisplay.classList.add('hidden'), 2500);
+    }
+
+    function showReflection(step) {
+      quizEl.classList.add('hidden');
+      reflectionEl.classList.remove('hidden');
+      document.getElementById('reflectionText').textContent = reflections[step];
+    }
+
+    continueReflectionBtn.addEventListener('click', () => {
+      reflectionEl.classList.add('hidden');
+      currentQuestionIndex++;
+      quizEl.classList.remove('hidden');
+      renderQuestion();
+    });
+
+    function showResult() {
+      quizEl.classList.add('hidden');
+
+      let diag = diagnosisRanges.find(r => score >= r.min && score <= r.max) || diagnosisRanges[0];
+
+      scoreTextEl.innerHTML = `<strong>Seu placar: ${score} de 70</strong> (${Math.round((score/70)*100)}%)`;
+      diagnosisTextEl.innerHTML = `<h3>${diag.title}</h3><p>${diag.desc}</p>`;
+
+      errorReportEl.innerHTML = '';
+      let errorCount = 0;
+
+      userAnswers.forEach((ua, idx) => {
+        if (!ua.correct) {
+          errorCount++;
+          const q = questions.find(q => q.id === ua.questionId);
+          const userChoice = q.options[ua.userAnswer];
+          const correctChoice = q.options[q.correct];
+
+          const div = document.createElement('div');
+          div.className = 'error-item';
+          div.innerHTML = `
+            <strong>❌ Pergunta ${q.id}:</strong> ${q.text}<br>
+            <span class="incorrect">Sua resposta:</span> "${userChoice}"<br>
+            <span class="correct">Resposta correta:</span> "${correctChoice}"<br>
+            <strong>Por quê?</strong> ${q.explanation}
+          `;
+          errorReportEl.appendChild(div);
+        }
+      });
+
+      correctCountEl.textContent = score;
+      if (errorCount === 0) {
+        errorReportEl.innerHTML = '<p>🎉 Você não errou nenhuma! Você realmente é <strong>O Sábio da Montanha Prateada</strong>!</p>';
+      }
+
+      resultEl.classList.remove('hidden');
+    }
+
+    restartBtn.addEventListener('click', () => {
+      currentQuestionIndex = 0;
+      score = 0;
+      userAnswers = [];
+      resultEl.classList.add('hidden');
+      introEl.classList.remove('hidden');
+    });
+  </script>
+
+</body>
+</html>
