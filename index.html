@@ -29,30 +29,9 @@
       border-radius: 16px;
       padding: 30px;
       box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-      position: relative;
     }
-    .trophy-display {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      background: var(--trophy);
-      color: white;
-      padding: 8px 16px;
-      border-radius: 30px;
-      font-weight: bold;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
-      z-index: 100;
-    }
-    .trophy-animation {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: 4rem;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 1000;
-    }
+    .screen { display: none; }
+    .active { display: block !important; }
     h1 {
       text-align: center;
       color: var(--primary);
@@ -72,8 +51,6 @@
       background: #f0f4f9;
       border-radius: 12px;
     }
-    .question-container { display: none; }
-    .active { display: block; }
     .question-text {
       font-size: 1.2rem;
       margin-bottom: 20px;
@@ -93,11 +70,6 @@
     }
     .option:hover {
       background: #dfe8f2;
-      border-color: var(--primary);
-    }
-    .option.selected {
-      background: var(--primary);
-      color: white;
       border-color: var(--primary);
     }
     .progress-bar {
@@ -132,10 +104,6 @@
       transition: background 0.3s;
     }
     button:hover { background: #1a5da4; }
-    button:disabled {
-      background: #ccc;
-      cursor: not-allowed;
-    }
     .trophy-list {
       display: flex;
       flex-wrap: wrap;
@@ -153,7 +121,6 @@
       color: #5d4037;
       max-width: 140px;
     }
-    .trophy-icon { font-size: 1.4rem; }
     .book-link {
       display: inline-block;
       margin-top: 15px;
@@ -164,7 +131,6 @@
       border-radius: 8px;
       font-weight: bold;
     }
-    .book-link:hover { background: #1e7e34; }
     .mistake-item {
       background: #fef6f6;
       border-left: 4px solid var(--danger);
@@ -172,44 +138,44 @@
       margin: 15px 0;
       text-align: left;
     }
-    .mistake-item strong { color: var(--dark); }
     .mistake-feedback { margin-top: 8px; color: var(--gray); font-style: italic; }
     @media (max-width: 600px) {
       .container { padding: 15px; }
       h1 { font-size: 1.4rem; }
       .question-text { font-size: 1.1rem; }
-      .trophy-display { top: 10px; right: 10px; font-size: 0.85rem; padding: 6px 12px; }
     }
   </style>
 </head>
 <body>
-  <div class="trophy-display">🏆 <span id="trophy-count">0</span></div>
-  <div class="trophy-animation" id="trophy-animation">🏆</div>
-
   <div class="container">
     <!-- Tela Inicial -->
-    <div id="start-screen" class="active">
+    <div id="start-screen" class="screen active">
       <h1>TESTE 70</h1>
       <div class="subtitle">Combatendo os Preconceitos do Mundo Longevo (Idadismo)<br>Por Ricardo de Faria Barros – Psicólogo</div>
       <div class="intro">
-        <p>Este não é um teste comum. É um convite para olhar com mais ternura, verdade e justiça para quem envelhece — inclusive você.</p>
-        <p>A cada acerto, você ganha um <strong>troféu</strong> e avança com mais consciência.</p>
-        <p>No final, veja quais perguntas errou — e por quê.</p>
+        <p>Marque a alternativa <strong>mais adequada e menos preconceituosa</strong>.<br>
+        Você só verá o resultado e o gabarito das questões erradas <strong>ao final</strong>.</p>
       </div>
       <button id="start-btn">✨ Começar o Teste</button>
     </div>
 
     <!-- Perguntas -->
-    <div id="question-container" class="question-container"></div>
+    <div id="question-screen" class="screen">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <div class="progress-text" id="progress-text">Pergunta 1 de 70</div>
+      <div id="question-content"></div>
+    </div>
 
     <!-- Pausas -->
-    <div id="pause-screen" class="pause-screen question-container">
+    <div id="pause-screen" class="screen">
       <div class="pause-text" id="pause-text"></div>
       <button id="continue-btn">👉 Continuar o Teste</button>
     </div>
 
     <!-- Resultado -->
-    <div id="result-screen" class="result question-container">
+    <div id="result-screen" class="screen">
       <h2>Seu Perfil no Respeito à Longevidade</h2>
       <div id="result-text"></div>
       <div><strong>Pontuação:</strong> <span id="final-score">0</span>/70</div>
@@ -217,7 +183,6 @@
       <h3>Troféus por Bloco</h3>
       <div class="trophy-list" id="trophy-list"></div>
 
-      <!-- Gabarito só das erradas -->
       <div class="mistakes-section" id="mistakes-section"></div>
 
       <div class="book-promo">
@@ -228,21 +193,11 @@
         <p style="margin-top:15px; font-style:italic;">“Deixe o Vento Aracati soprar dentro de você.”<br>— Ricardo de Faria Barros</p>
       </div>
     </div>
-
-    <div class="progress-bar">
-      <div class="progress-fill" id="progress-fill"></div>
-    </div>
-    <div class="progress-text" id="progress-text">Pergunta 0 de 70</div>
   </div>
 
   <script>
-    // --- DADOS (IGUAL AO SEU ARQUIVO) ---
+    // --- DADOS EXATOS DO SEU ARQUIVO "teste idadismo.docx" ---
     const questions = [
-      // ... (mantive exatamente como seu arquivo, mas com ajuste de índice)
-      // OBS: no seu arquivo, a alternativa correta está indexada de 0 a 2,
-      // mas o texto mostra A1, A2, A3 → então corrigi para 0-based logic
-      // Ex: "Infantilizante" é a opção 3, mas no array é índice 2.
-      // Já está correto abaixo.
       {text:'Chamar uma pessoa idosa desconhecida de "vovô/vovó" é:',options:['Carinhoso','Normal','Infantilizante'],correct:2,feedback:['Confundiu intimidade com desrespeito','Nem percebeu o problema','Tratar como adulto = respeito básico']},
       {text:'"Depois dos 60 é só declínio." Você:',options:['Concorda','Discorda totalmente','"Depende da pessoa"'],correct:1,feedback:['Comprou o maior mito sobre envelhecimento','Quase libertou, mas ficou na dúvida','Vida é feita de fases, não apenas declínio']},
       {text:'Pessoa longeva pede ajuda no celular. Você:',options:['Faz tudo por ela','Ensina rapidão','Pergunta como pode ajudar e segue o ritmo dela'],correct:2,feedback:['Tirou a autonomia num clique','Quer ajudar mas esquece a paciência','Respeito + paciência = ajuda de verdade']},
@@ -344,126 +299,75 @@
     ];
 
     // --- ESTADO ---
-    let currentQuestion = 0;
+    let currentQuestionIndex = 0;
     let score = 0;
-    let totalTrophies = 0;
     let blockScores = [];
     let earnedTrophies = [];
     const userAnswers = new Array(70).fill(null);
 
     // --- ELEMENTOS ---
-    const startScreen = document.getElementById('start-screen');
-    const questionContainer = document.getElementById('question-container');
-    const pauseScreen = document.getElementById('pause-screen');
-    const resultScreen = document.getElementById('result-screen');
-    const progressFill = document.getElementById('progress-fill');
-    const progressText = document.getElementById('progress-text');
-    const pauseTextEl = document.getElementById('pause-text');
-    const resultTextEl = document.getElementById('result-text');
-    const finalScoreEl = document.getElementById('final-score');
-    const trophyListEl = document.getElementById('trophy-list');
-    const trophyCountEl = document.getElementById('trophy-count');
-    const trophyAnimation = document.getElementById('trophy-animation');
-    const mistakesSection = document.getElementById('mistakes-section');
-
-    // --- FUNÇÕES ---
-    function showScreen(screenId) {
-      [startScreen, questionContainer, pauseScreen, resultScreen].forEach(el => el.classList.remove('active'));
-      document.getElementById(screenId).classList.add('active');
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
     }
 
     function updateProgress() {
-      const percent = ((currentQuestion) / 70) * 100;
-      progressFill.style.width = `${percent}%`;
-      progressText.textContent = `Pergunta ${currentQuestion} de 70`;
-    }
-
-    function showTrophyAnimation() {
-      trophyAnimation.style.opacity = '1';
-      trophyAnimation.style.transform = 'translate(-50%, -50%) scale(1.2)';
-      setTimeout(() => {
-        trophyAnimation.style.opacity = '0';
-        trophyAnimation.style.transform = 'translate(-50%, -50%) scale(1)';
-      }, 800);
+      const percent = ((currentQuestionIndex) / 70) * 100;
+      document.getElementById('progress-fill').style.width = `${percent}%`;
+      document.getElementById('progress-text').textContent = `Pergunta ${currentQuestionIndex + 1} de 70`;
     }
 
     function renderQuestion() {
-      const q = questions[currentQuestion - 1];
+      const q = questions[currentQuestionIndex];
       let html = `<div class="question-text">${q.text}</div>`;
       q.options.forEach((opt, idx) => {
         html += `<div class="option" data-idx="${idx}">${opt}</div>`;
       });
-      questionContainer.innerHTML = html;
+      document.getElementById('question-content').innerHTML = html;
 
       document.querySelectorAll('.option').forEach(opt => {
         opt.addEventListener('click', () => {
-          document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
-          opt.classList.add('selected');
           const answer = parseInt(opt.dataset.idx);
-          userAnswers[currentQuestion - 1] = answer;
-          const isCorrect = answer === q.correct;
-          if (isCorrect) {
-            score++;
-            totalTrophies++;
-            trophyCountEl.textContent = totalTrophies;
-            showTrophyAnimation();
-          }
-          showFeedback(q, answer);
+          userAnswers[currentQuestionIndex] = answer;
+          if (answer === q.correct) score++;
+          handleNext();
         });
       });
     }
 
-    function showFeedback(q, answer) {
-      const correctIndex = q.correct;
-      const correctFeedback = q.feedback[correctIndex];
-      const emoji = answer === q.options.indexOf(q.options.find((_, i) => i === q.correct)) ? '🟩' : 
-                    answer === 1 && q.correct !== 1 ? '🟧' : '🟥';
-      // Atribuição correta de emoji baseada na sua lógica de diagnóstico
-      let emojiUsed = '🟩';
-      if (answer === q.correct) emojiUsed = '🟩';
-      else if (q.options.length > 2 && answer === (q.correct === 0 ? 1 : q.correct === 1 ? 2 : 1)) emojiUsed = '🟧';
-      else emojiUsed = '🟥';
+    function handleNext() {
+      currentQuestionIndex++;
 
-      questionContainer.innerHTML = `
-        <div class="question-text">${q.text}</div>
-        <div style="margin:20px 0; padding:15px; background:#e9f7ef; border-radius:10px;">
-          ${emojiUsed} ${q.feedback[answer]}
-        </div>
-        <button id="next-btn">Próxima</button>
-      `;
-      document.getElementById('next-btn').addEventListener('click', nextQuestion);
-    }
-
-    function nextQuestion() {
-      currentQuestion++;
-      if (currentQuestion > 70) {
+      if (currentQuestionIndex >= 70) {
         calculateResult();
         return;
       }
-      if (currentQuestion % 10 === 1 && currentQuestion > 1) {
-        const blockIndex = Math.floor((currentQuestion - 1) / 10) - 1;
+
+      if (currentQuestionIndex % 10 === 0) {
+        const blockIndex = (currentQuestionIndex / 10) - 1;
         let blockScore = 0;
-        for (let i = blockIndex * 10; i < blockIndex * 10 + 10; i++) {
+        for (let i = blockIndex * 10; i < currentQuestionIndex; i++) {
           if (userAnswers[i] === questions[i].correct) blockScore++;
         }
         blockScores.push(blockScore);
         if (blockScore >= 7) earnedTrophies.push(trophies[blockIndex]);
-        pauseTextEl.innerHTML = `<em>"${pauseTexts[blockIndex]}"</em><br><br>— Ricardo de Faria Barros`;
+
+        document.getElementById('pause-text').innerHTML = `<em>"${pauseTexts[blockIndex]}"</em><br><br>— Ricardo de Faria Barros`;
         showScreen('pause-screen');
         document.getElementById('continue-btn').onclick = () => {
           updateProgress();
           renderQuestion();
-          showScreen('question-container');
+          showScreen('question-screen');
         };
       } else {
         updateProgress();
         renderQuestion();
-        showScreen('question-container');
+        showScreen('question-screen');
       }
     }
 
     function calculateResult() {
-      // Último bloco
+      // Último bloco (60–69)
       let blockScore = 0;
       for (let i = 60; i < 70; i++) {
         if (userAnswers[i] === questions[i].correct) blockScore++;
@@ -471,7 +375,6 @@
       blockScores.push(blockScore);
       if (blockScore >= 7) earnedTrophies.push(trophies[6]);
 
-      // Resultado
       let result;
       for (const range of resultRanges) {
         if (score >= range.min && score <= range.max) {
@@ -480,19 +383,19 @@
         }
       }
 
-      resultTextEl.innerHTML = `<h3>${result.title}</h3><p>${result.desc}</p>`;
-      finalScoreEl.textContent = score;
+      document.getElementById('result-text').innerHTML = `<h3>${result.title}</h3><p>${result.desc}</p>`;
+      document.getElementById('final-score').textContent = score;
 
-      // Troféus por bloco
-      trophyListEl.innerHTML = '';
+      const trophyList = document.getElementById('trophy-list');
+      trophyList.innerHTML = '';
       if (earnedTrophies.length === 0) {
-        trophyListEl.innerHTML = '<p>Nenhum troféu conquistado — mas você está no caminho!</p>';
+        trophyList.innerHTML = '<p>Nenhum troféu por bloco conquistado — mas você está no caminho!</p>';
       } else {
         earnedTrophies.forEach(trophy => {
           const div = document.createElement('div');
           div.className = 'trophy-item';
-          div.innerHTML = `<div class="trophy-icon">🏆</div><div>${trophy.name}</div>`;
-          trophyListEl.appendChild(div);
+          div.innerHTML = `<div>🏆</div><div>${trophy.name}</div>`;
+          trophyList.appendChild(div);
         });
       }
 
@@ -503,42 +406,37 @@
         if (userAnswers[i] !== questions[i].correct) {
           mistakeCount++;
           const q = questions[i];
-          const correctOpt = q.options[q.correct];
-          const correctFeedback = q.feedback[q.correct];
           mistakesHTML += `
             <div class="mistake-item">
               <strong>Pergunta ${i+1}:</strong> ${q.text}<br>
               <strong>Sua resposta:</strong> ${q.options[userAnswers[i]]}<br>
-              <strong>Resposta correta:</strong> ${correctOpt}<br>
-              <div class="mistake-feedback">🟩 ${correctFeedback}</div>
+              <strong>Resposta correta:</strong> ${q.options[q.correct]}<br>
+              <div class="mistake-feedback">🟩 ${q.feedback[q.correct]}</div>
             </div>
           `;
         }
       }
 
+      const mistakesSection = document.getElementById('mistakes-section');
       if (mistakeCount === 0) {
-        mistakesSection.innerHTML = '<h3>Parabéns! Você não errou nenhuma pergunta.</h3>';
+        mistakesSection.innerHTML = '<h3>🎉 Parabéns! Você não errou nenhuma pergunta.</h3>';
       } else {
-        mistakesSection.innerHTML = `
-          <h3>Você errou ${mistakeCount} pergunta(s):</h3>
-          ${mistakesHTML}
-        `;
+        mistakesSection.innerHTML = `<h3>Você errou ${mistakeCount} pergunta(s):</h3>${mistakesHTML}`;
       }
 
       showScreen('result-screen');
     }
 
+    // INÍCIO
     document.getElementById('start-btn').addEventListener('click', () => {
-      currentQuestion = 1;
+      currentQuestionIndex = 0;
       score = 0;
-      totalTrophies = 0;
       blockScores = [];
       earnedTrophies = [];
       userAnswers.fill(null);
-      trophyCountEl.textContent = '0';
       updateProgress();
       renderQuestion();
-      showScreen('question-container');
+      showScreen('question-screen');
     });
   </script>
 </body>
