@@ -172,11 +172,25 @@
       margin: 4px 0;
       font-size: 0.95rem;
     }
+    .final-grade {
+      font-size: 3.2rem;
+      font-weight: bold;
+      color: var(--primary);
+      margin: 20px 0;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .final-grade-label {
+      font-size: 1.1rem;
+      color: var(--gray);
+      margin-bottom: 10px;
+    }
     @media (max-width: 600px) {
       .container { padding: 15px; }
       h1 { font-size: 1.4rem; }
       .question-text { font-size: 1.1rem; }
       .trophy-counter { top: 10px; right: 10px; font-size: 0.9rem; padding: 4px 10px; }
+      .final-grade { font-size: 2.5rem; }
     }
   </style>
 </head>
@@ -190,8 +204,8 @@
       <div class="subtitle">Combatendo os Preconceitos do Mundo Longevo (Idadismo)<br>Por Ricardo de Faria Barros – Psicólogo</div>
       <div class="intro">
         <p>Marque a alternativa <strong>mais adequada e menos preconceituosa</strong>.</p>
-        <p>A cada acerto, você verá um <strong>troféu 🏆</strong> — um estímulo para seguir com olhar justo.</p>
-        <p>No final, você receberá um <strong>gabarito completo e educativo</strong> com todos os diagnósticos das questões que errou.</p>
+        <p>A cada acerto, você verá um <strong>troféu 🏆</strong>.</p>
+        <p>No final, receba sua <strong>nota de 0 a 10</strong> e um <strong>gabarito educativo</strong> com os diagnósticos das questões erradas.</p>
       </div>
       <button id="start-btn">✨ Começar o Teste</button>
     </div>
@@ -211,6 +225,10 @@
 
     <div id="result-screen" class="screen">
       <h2>Seu Perfil no Respeito à Longevidade</h2>
+      
+      <div class="final-grade-label">Sua nota final:</div>
+      <div class="final-grade" id="final-grade">0,0</div>
+      
       <div id="result-text"></div>
       <div><strong>Pontuação:</strong> <span id="final-score">0</span>/70</div>
       
@@ -230,7 +248,6 @@
   </div>
 
   <script>
-    // --- DADOS EXATOS DO SEU ARQUIVO ---
     const questions = [
       {
         text: 'Chamar uma pessoa idosa desconhecida de "vovô/vovó" é:',
@@ -682,7 +699,6 @@
       { min: 0, max: 10, title: "Pré-Histórico do Respeito", desc: "Você ainda vê a longevidade com as lentes do preconceito e da infantilização." }
     ];
 
-    // --- ESTADO ---
     let currentQuestionIndex = 0;
     let score = 0;
     let blockScores = [];
@@ -782,6 +798,8 @@
         }
       }
 
+      const finalGrade = ((score / 70) * 10).toFixed(1).replace('.', ',');
+      document.getElementById('final-grade').textContent = finalGrade;
       document.getElementById('result-text').innerHTML = `<h3>${result.title}</h3><p>${result.desc}</p>`;
       document.getElementById('final-score').textContent = score;
 
@@ -798,7 +816,6 @@
         });
       }
 
-      // --- GABARITO COMPLETO DAS ERRADAS ---
       let mistakesHTML = '';
       let mistakeCount = 0;
       for (let i = 0; i < 70; i++) {
@@ -815,7 +832,7 @@
               <div><strong>Sua resposta:</strong> ${q.options[userChoice]}</div>
               <div><strong>Resposta correta:</strong> ${q.options[correctChoice]}</div>
               <div style="margin-top:10px;"><strong>Diagnóstico educativo:</strong></div>
-              ${q.feedback.map((fb, idx) => `<div class="feedback-line">${fb}</div>`).join('')}
+              ${q.feedback.map(fb => `<div class="feedback-line">${fb}</div>`).join('')}
             </div>
           `;
         }
