@@ -29,33 +29,6 @@
       border-radius: 16px;
       padding: 30px;
       box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-      position: relative;
-    }
-    /* Contador de troféus fixo no topo */
-    .trophy-counter {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      background: var(--trophy);
-      color: white;
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-weight: bold;
-      font-size: 1rem;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-      z-index: 100;
-    }
-    /* Animação de troféu */
-    .trophy-animation {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%) scale(0.5);
-      font-size: 3.5rem;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 1000;
-      color: var(--trophy);
     }
     .screen { display: none; }
     .active { display: block !important; }
@@ -82,7 +55,7 @@
       font-size: 1.2rem;
       margin-bottom: 20px;
       font-weight: 600;
-    ]
+    }
     .option {
       display: block;
       width: 100%;
@@ -170,25 +143,18 @@
       .container { padding: 15px; }
       h1 { font-size: 1.4rem; }
       .question-text { font-size: 1.1rem; }
-      .trophy-counter { top: 10px; right: 10px; font-size: 0.9rem; padding: 4px 10px; }
     }
   </style>
 </head>
 <body>
-  <!-- Contador de troféus (acertos) -->
-  <div class="trophy-counter">🏆 <span id="trophy-count">0</span></div>
-  <!-- Animação de troféu -->
-  <div class="trophy-animation" id="trophy-animation">🏆</div>
-
   <div class="container">
     <!-- Tela Inicial -->
     <div id="start-screen" class="screen active">
       <h1>TESTE 70</h1>
       <div class="subtitle">Combatendo os Preconceitos do Mundo Longevo (Idadismo)<br>Por Ricardo de Faria Barros – Psicólogo</div>
       <div class="intro">
-        <p>Marque a alternativa <strong>mais adequada e menos preconceituosa</strong>.</p>
-        <p>A cada acerto, você ganha um <strong>troféu</strong> — um pequeno reconhecimento pelo olhar mais justo à longevidade.</p>
-        <p>O gabarito completo (só das erradas) aparecerá <strong>ao final</strong>.</p>
+        <p>Marque a alternativa <strong>mais adequada e menos preconceituosa</strong>.<br>
+        Você só verá o resultado e o gabarito das questões erradas <strong>ao final</strong>.</p>
       </div>
       <button id="start-btn">✨ Começar o Teste</button>
     </div>
@@ -230,7 +196,7 @@
   </div>
 
   <script>
-    // --- DADOS (70 QUESTÕES EXATAS) ---
+    // --- DADOS EXATOS DO SEU ARQUIVO "teste idadismo.docx" ---
     const questions = [
       {text:'Chamar uma pessoa idosa desconhecida de "vovô/vovó" é:',options:['Carinhoso','Normal','Infantilizante'],correct:2,feedback:['Confundiu intimidade com desrespeito','Nem percebeu o problema','Tratar como adulto = respeito básico']},
       {text:'"Depois dos 60 é só declínio." Você:',options:['Concorda','Discorda totalmente','"Depende da pessoa"'],correct:1,feedback:['Comprou o maior mito sobre envelhecimento','Quase libertou, mas ficou na dúvida','Vida é feita de fases, não apenas declínio']},
@@ -340,27 +306,15 @@
     const userAnswers = new Array(70).fill(null);
 
     // --- ELEMENTOS ---
-    const trophyCountEl = document.getElementById('trophy-count');
-    const trophyAnimation = document.getElementById('trophy-animation');
-
     function showScreen(id) {
       document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
       document.getElementById(id).classList.add('active');
     }
 
     function updateProgress() {
-      const percent = (currentQuestionIndex / 70) * 100;
+      const percent = ((currentQuestionIndex) / 70) * 100;
       document.getElementById('progress-fill').style.width = `${percent}%`;
       document.getElementById('progress-text').textContent = `Pergunta ${currentQuestionIndex + 1} de 70`;
-    }
-
-    function showTrophyAnimation() {
-      trophyAnimation.style.opacity = '1';
-      trophyAnimation.style.transform = 'translate(-50%, -50%) scale(1.3)';
-      setTimeout(() => {
-        trophyAnimation.style.opacity = '0';
-        trophyAnimation.style.transform = 'translate(-50%, -50%) scale(0.5)';
-      }, 600);
     }
 
     function renderQuestion() {
@@ -375,12 +329,7 @@
         opt.addEventListener('click', () => {
           const answer = parseInt(opt.dataset.idx);
           userAnswers[currentQuestionIndex] = answer;
-          const isCorrect = answer === q.correct;
-          if (isCorrect) {
-            score++;
-            trophyCountEl.textContent = score;
-            showTrophyAnimation();
-          }
+          if (answer === q.correct) score++;
           handleNext();
         });
       });
@@ -418,7 +367,7 @@
     }
 
     function calculateResult() {
-      // Último bloco
+      // Último bloco (60–69)
       let blockScore = 0;
       for (let i = 60; i < 70; i++) {
         if (userAnswers[i] === questions[i].correct) blockScore++;
@@ -478,13 +427,13 @@
       showScreen('result-screen');
     }
 
+    // INÍCIO
     document.getElementById('start-btn').addEventListener('click', () => {
       currentQuestionIndex = 0;
       score = 0;
       blockScores = [];
       earnedTrophies = [];
       userAnswers.fill(null);
-      trophyCountEl.textContent = '0';
       updateProgress();
       renderQuestion();
       showScreen('question-screen');
